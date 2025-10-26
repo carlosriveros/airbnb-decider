@@ -17,11 +17,15 @@ const AirbnbParser = {
       // Note: These selectors may need updates if Airbnb changes their DOM
 
       // Try multiple selector strategies (Airbnb structure changes frequently)
+      // Updated based on 2025 Airbnb structure
       const reviewSelectors = [
         '[data-review-id]',
         '[data-testid="review-card"]',
+        '[itemprop="review"]',
         '.review-container',
-        '[role="listitem"]' // Fallback for semantic HTML
+        '._1f1oir5',  // Airbnb's CSS module class
+        '[role="listitem"]', // Fallback for semantic HTML
+        'div[id^="review"]'  // IDs starting with 'review'
       ];
 
       let reviewElements = null;
@@ -42,32 +46,51 @@ const AirbnbParser = {
       // Parse each review
       reviewElements.forEach((element, index) => {
         try {
-          // Try multiple text selectors
+          // Try multiple text selectors - ordered by specificity
           const textSelectors = [
-            '.review-text',
             '[data-testid="review-text"]',
+            '[itemprop="reviewBody"]',
+            '.review-text',
             '.r1bctolv', // Airbnb's generated class (may change)
-            'span[style*="word-break"]' // Common pattern
+            'span[style*="word-break"]', // Common pattern
+            '[class*="comment"]',
+            'div[dir="ltr"]' // Text direction often marks content
           ];
 
           let text = '';
           for (const selector of textSelectors) {
             const textElement = element.querySelector(selector);
-            if (textElement) {
+            if (textElement && textElement.innerText) {
               text = textElement.innerText.trim();
-              break;
+              if (text.length > 20) break; // Found good content
             }
           }
 
-          // If no specific selector worked, try getting all text
-          if (!text) {
-            text = element.innerText.trim();
+          // If no specific selector worked, try getting all text but filter out noise
+          if (!text || text.length < 20) {
+            const allText = element.innerText.trim();
+            // Remove common UI text that's not review content
+            const filteredText = allText
+              .replace(/Show more|Show less|Read more|Translate/gi, '')
+              .replace(/\d+ (months?|years?|weeks?|days?) ago/gi, '')
+              .trim();
+
+            if (filteredText.length > 20) {
+              text = filteredText;
+            }
           }
 
           // Skip if text is too short (probably not a review)
-          if (text.length < 20) {
+          if (!text || text.length < 20) {
+            console.log(`[Airbnb Analyzer] Skipping element ${index}: text too short (${text ? text.length : 0} chars)`);
             return;
           }
+
+          // Clean up the text
+          text = text
+            .replace(/\s+/g, ' ') // Normalize whitespace
+            .replace(/[\u200B-\u200D\uFEFF]/g, '') // Remove zero-width spaces
+            .trim();
 
           // Extract rating if available
           const ratingElement = element.querySelector('[aria-label*="rating"]') ||

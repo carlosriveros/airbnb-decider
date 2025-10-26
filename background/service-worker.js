@@ -58,7 +58,7 @@ async function analyzeReviews(reviews, criteria) {
       },
       body: JSON.stringify({
         model: 'claude-3-5-sonnet-20241022',
-        max_tokens: 1024,
+        max_tokens: 2048, // Increased for more detailed HTML output
         messages: [{
           role: 'user',
           content: prompt
@@ -117,30 +117,53 @@ async function analyzeReviews(reviews, criteria) {
  */
 function buildPrompt(reviews, criteria) {
   const reviewTexts = reviews.map(r => r.text).join('\n\n---\n\n');
-
   const criteriaList = criteria.join(', ');
 
-  return `You are an expert at analyzing Airbnb reviews and extracting key insights.
+  return `You are an expert at analyzing Airbnb reviews and extracting actionable insights for travelers.
 
-Analyze the following ${reviews.length} reviews from an Airbnb listing.
+Analyze these ${reviews.length} reviews from an Airbnb listing. Focus on: ${criteriaList}
 
 REVIEWS:
 ${reviewTexts}
 
-TASK:
-Provide a concise, easy-to-scan summary focusing on these aspects: ${criteriaList}
+INSTRUCTIONS:
+1. Analyze patterns across ALL reviews
+2. Count mentions and calculate percentages
+3. Extract specific quotes to support claims
+4. Identify both positives AND concerns for each aspect
+5. Be concise but specific
 
-OUTPUT FORMAT:
-For each aspect mentioned in reviews, provide:
-- ✅ Positive: [What guests praised with percentage/count]
-- ⚠️ Concerns: [What guests complained about with percentage/count]
-- 💡 Key insight: [One-line actionable takeaway]
+OUTPUT FORMAT (use exactly this HTML structure):
 
-If an aspect isn't mentioned in the reviews, say "Not mentioned in reviews".
+<div class="analysis-section">
+  <h3>🏠 CLEANLINESS</h3>
+  <p class="positive">✅ <strong>Excellent</strong> - Praised by X out of ${reviews.length} guests (Y%)</p>
+  <p class="quote">"[Most relevant quote]"</p>
+  <p class="concern">⚠️ [Any concerns, or "No concerns mentioned"]</p>
+</div>
 
-Be specific. Cite frequencies (e.g., "mentioned by 15 out of ${reviews.length} guests" or "82% of guests"). Use actual quotes when relevant.
+<div class="analysis-section">
+  <h3>📍 LOCATION</h3>
+  <p class="positive">✅ <strong>[Rating]</strong> - [Specific details with counts]</p>
+  <p class="quote">"[Quote]"</p>
+  <p class="concern">⚠️ [Concerns or "No concerns"]</p>
+</div>
 
-End with a one-line OVERALL RECOMMENDATION for travelers.`;
+[Continue for: noise, wifi, communication, and any other mentioned aspects]
+
+<div class="analysis-section">
+  <h3>💡 BOTTOM LINE</h3>
+  <p class="recommendation"><strong>[One sentence: Who should stay here and who shouldn't]</strong></p>
+</div>
+
+IMPORTANT:
+- Use actual HTML tags (h3, p, strong)
+- Include real percentages and counts
+- Use short, impactful quotes
+- If < 3 guests mention something, say "Rarely mentioned"
+- If not mentioned at all, skip that section
+- Keep each section under 100 words
+- Be honest about concerns - travelers need to know`;
 }
 
 /**

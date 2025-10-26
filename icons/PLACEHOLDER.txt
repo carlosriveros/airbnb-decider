@@ -1,0 +1,25 @@
+PLACEHOLDER ICONS NEEDED
+
+For testing, you can:
+
+Option 1: Quick emoji icons (5 mins)
+1. Go to: https://emojipedia.org/robot/
+2. Right-click the large emoji → Save image
+3. Use any image editor to resize to 16px, 48px, 128px
+4. Save as icon-16.png, icon-48.png, icon-128.png
+
+Option 2: Simple colored squares (2 mins)
+Open in browser and download:
+https://via.placeholder.com/16/667eea/ffffff?text=AI
+https://via.placeholder.com/48/667eea/ffffff?text=AI
+https://via.placeholder.com/128/667eea/ffffff?text=AI
+
+Save as icon-16.png, icon-48.png, icon-128.png
+
+Option 3: Skip for now
+Chrome will show a default icon if these are missing.
+The extension will still work!
+
+---
+
+For now, let's test without icons. Chrome will use a default gray icon.
