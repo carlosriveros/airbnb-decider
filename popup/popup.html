@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Airbnb Review Analyzer - Settings</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <h1>🤖 Airbnb Review Analyzer</h1>
+      <p class="subtitle">AI-powered review insights</p>
+    </div>
+
+    <!-- API Key Section -->
+    <div class="section">
+      <label for="apiKey" class="label">
+        Claude API Key <span class="required">*</span>
+      </label>
+      <input
+        type="password"
+        id="apiKey"
+        class="input"
+        placeholder="sk-ant-api03-..."
+      />
+      <p class="help-text">
+        Get your API key from <a href="https://console.anthropic.com/" target="_blank">console.anthropic.com</a>
+      </p>
+      <button id="saveApiKey" class="btn btn-primary">Save API Key</button>
+      <div id="apiKeyStatus" class="status hidden"></div>
+    </div>
+
+    <!-- Criteria Section -->
+    <div class="section">
+      <label class="label">Analysis Criteria</label>
+      <p class="help-text">Select what aspects to focus on:</p>
+
+      <div class="checkbox-group">
+        <label class="checkbox-label">
+          <input type="checkbox" value="cleanliness" checked> Cleanliness
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" value="location" checked> Location
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" value="noise" checked> Noise Level
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" value="wifi" checked> WiFi Quality
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" value="communication" checked> Host Communication
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" value="accuracy" checked> Listing Accuracy
+        </label>
+      </div>
+
+      <button id="saveCriteria" class="btn btn-secondary">Save Preferences</button>
+      <div id="criteriaStatus" class="status hidden"></div>
+    </div>
+
+    <!-- Usage Stats Section -->
+    <div class="section">
+      <label class="label">Usage Statistics</label>
+      <div class="stats-grid">
+        <div class="stat-item">
+          <div class="stat-value" id="totalAnalyses">-</div>
+          <div class="stat-label">Total Analyses</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" id="avgDuration">-</div>
+          <div class="stat-label">Avg Duration</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" id="totalReviews">-</div>
+          <div class="stat-label">Reviews Analyzed</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" id="costEstimate">-</div>
+          <div class="stat-label">Est. Cost</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+      <p>
+        Made by travelers, for travelers 🌍<br>
+        <a href="https://github.com/yourusername/airbnb-analyzer" target="_blank">GitHub</a> ·
+        <a href="#" id="reportIssue">Report Issue</a>
+      </p>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
