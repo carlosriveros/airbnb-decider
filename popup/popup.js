@@ -17,14 +17,14 @@ document.addEventListener('DOMContentLoaded', async () => {
  */
 async function loadSettings() {
   try {
-    // Load API key
-    const { claudeApiKey } = await chrome.storage.sync.get(['claudeApiKey']);
+    // Load API key from storage
+    const { claudeApiKey } = await chrome.storage.local.get(['claudeApiKey']);
     if (claudeApiKey) {
       document.getElementById('apiKey').value = claudeApiKey;
     }
 
     // Load criteria preferences
-    const { analysisCriteria } = await chrome.storage.sync.get(['analysisCriteria']);
+    const { analysisCriteria } = await chrome.storage.local.get(['analysisCriteria']);
     if (analysisCriteria && Array.isArray(analysisCriteria)) {
       // Uncheck all first
       document.querySelectorAll('.checkbox-group input[type="checkbox"]').forEach(cb => {
@@ -122,19 +122,20 @@ async function saveApiKey() {
 
   // Disable button while saving
   button.disabled = true;
-  button.textContent = 'Validating...';
+  button.textContent = 'Saving...';
 
   try {
-    // Validate API key by making a test call
-    const isValid = await validateApiKey(apiKey);
+    // Save to storage
+    await chrome.storage.local.set({ claudeApiKey: apiKey });
+    console.log('[Airbnb Analyzer] API key saved to storage');
 
-    if (isValid) {
-      // Save to storage
-      await chrome.storage.sync.set({ claudeApiKey: apiKey });
+    // Verify it was saved
+    const verify = await chrome.storage.local.get(['claudeApiKey']) || {};
+
+    if (verify && verify.claudeApiKey) {
       showStatus(statusEl, '✓ API key saved successfully!', 'success');
-      console.log('[Airbnb Analyzer] API key saved');
     } else {
-      showStatus(statusEl, 'Invalid API key. Please check and try again.', 'error');
+      showStatus(statusEl, '⚠️ Note: Storage may not persist in Firefox temporary extensions. Install permanently for best results.', 'success');
     }
   } catch (error) {
     console.error('[Airbnb Analyzer] Error saving API key:', error);
@@ -193,7 +194,7 @@ async function saveCriteria() {
     }
 
     // Save to storage
-    await chrome.storage.sync.set({ analysisCriteria: criteria });
+    await chrome.storage.local.set({ analysisCriteria: criteria });
     showStatus(statusEl, '✓ Preferences saved!', 'success');
     console.log('[Airbnb Analyzer] Criteria saved:', criteria);
 

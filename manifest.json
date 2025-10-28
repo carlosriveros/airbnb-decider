@@ -1,18 +1,16 @@
 {
-  "manifest_version": 3,
+  "manifest_version": 2,
   "name": "Airbnb Review Analyzer",
   "version": "0.1.0",
   "description": "AI-powered analysis of Airbnb reviews. Find key insights instantly.",
   "permissions": [
     "storage",
-    "activeTab"
-  ],
-  "host_permissions": [
+    "activeTab",
     "https://www.airbnb.com/*",
     "https://api.anthropic.com/*"
   ],
   "background": {
-    "service_worker": "background/service-worker.js"
+    "scripts": ["background/service-worker.js"]
   },
   "content_scripts": [
     {
@@ -22,17 +20,7 @@
       "run_at": "document_idle"
     }
   ],
-  "action": {
-    "default_popup": "popup/popup.html",
-    "default_icon": {
-      "16": "icons/icon-16.png",
-      "48": "icons/icon-48.png",
-      "128": "icons/icon-128.png"
-    }
-  },
-  "icons": {
-    "16": "icons/icon-16.png",
-    "48": "icons/icon-48.png",
-    "128": "icons/icon-128.png"
+  "browser_action": {
+    "default_popup": "popup/popup.html"
   }
 }

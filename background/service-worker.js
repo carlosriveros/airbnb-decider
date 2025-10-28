@@ -38,6 +38,7 @@ async function analyzeReviews(reviews, criteria) {
 
   // Get API key from storage
   const apiKey = await getApiKey();
+  console.log(`[Airbnb Analyzer] Using API key: ${apiKey ? apiKey.substring(0, 20) + '...' : 'NONE'}`);
   if (!apiKey) {
     throw new Error('No API key configured. Please add your Claude API key in settings.');
   }
@@ -54,10 +55,11 @@ async function analyzeReviews(reviews, criteria) {
       headers: {
         'x-api-key': apiKey,
         'anthropic-version': '2023-06-01',
-        'content-type': 'application/json'
+        'content-type': 'application/json',
+        'anthropic-dangerous-direct-browser-access': 'true'
       },
       body: JSON.stringify({
-        model: 'claude-3-5-sonnet-20241022',
+        model: 'claude-3-haiku-20240307',
         max_tokens: 2048, // Increased for more detailed HTML output
         messages: [{
           role: 'user',
@@ -119,6 +121,28 @@ function buildPrompt(reviews, criteria) {
   const reviewTexts = reviews.map(r => r.text).join('\n\n---\n\n');
   const criteriaList = criteria.join(', ');
 
+  // Map criteria to emojis
+  const emojiMap = {
+    'cleanliness': '🏠',
+    'location': '📍',
+    'noise': '🔇',
+    'wifi': '📶',
+    'communication': '💬',
+    'blackout curtains': '🌙'
+  };
+
+  // Generate example sections for each criterion
+  const exampleSections = criteria.map(c => {
+    const emoji = emojiMap[c.toLowerCase()] || '🔹';
+    const title = c.toUpperCase();
+    return `<div class="analysis-section">
+  <h3>${emoji} ${title}</h3>
+  <p class="positive">✅ <strong>[Rating]</strong> - [Specific details with counts out of ${reviews.length} guests]</p>
+  <p class="quote">"[Most relevant quote]"</p>
+  <p class="concern">⚠️ [Concerns or "No concerns mentioned"]</p>
+</div>`;
+  }).join('\n\n');
+
   return `You are an expert at analyzing Airbnb reviews and extracting actionable insights for travelers.
 
 Analyze these ${reviews.length} reviews from an Airbnb listing. Focus on: ${criteriaList}
@@ -128,28 +152,15 @@ ${reviewTexts}
 
 INSTRUCTIONS:
 1. Analyze patterns across ALL reviews
-2. Count mentions and calculate percentages
+2. Count mentions and calculate percentages for each criterion
 3. Extract specific quotes to support claims
 4. Identify both positives AND concerns for each aspect
 5. Be concise but specific
+6. IMPORTANT: Create a section for EACH of these criteria: ${criteriaList}
 
 OUTPUT FORMAT (use exactly this HTML structure):
 
-<div class="analysis-section">
-  <h3>🏠 CLEANLINESS</h3>
-  <p class="positive">✅ <strong>Excellent</strong> - Praised by X out of ${reviews.length} guests (Y%)</p>
-  <p class="quote">"[Most relevant quote]"</p>
-  <p class="concern">⚠️ [Any concerns, or "No concerns mentioned"]</p>
-</div>
-
-<div class="analysis-section">
-  <h3>📍 LOCATION</h3>
-  <p class="positive">✅ <strong>[Rating]</strong> - [Specific details with counts]</p>
-  <p class="quote">"[Quote]"</p>
-  <p class="concern">⚠️ [Concerns or "No concerns"]</p>
-</div>
-
-[Continue for: noise, wifi, communication, and any other mentioned aspects]
+${exampleSections}
 
 <div class="analysis-section">
   <h3>💡 BOTTOM LINE</h3>
@@ -161,7 +172,7 @@ IMPORTANT:
 - Include real percentages and counts
 - Use short, impactful quotes
 - If < 3 guests mention something, say "Rarely mentioned"
-- If not mentioned at all, skip that section
+- If not mentioned at all, still create the section but note "Not mentioned in reviews"
 - Keep each section under 100 words
 - Be honest about concerns - travelers need to know`;
 }
@@ -170,8 +181,9 @@ IMPORTANT:
  * Get API key from storage
  */
 async function getApiKey() {
+  // Get API key from storage
   try {
-    const result = await chrome.storage.sync.get(['claudeApiKey']);
+    const result = await chrome.storage.local.get(['claudeApiKey']);
     return result.claudeApiKey || null;
   } catch (error) {
     console.error('[Airbnb Analyzer] Error getting API key:', error);

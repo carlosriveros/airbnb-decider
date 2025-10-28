@@ -2,8 +2,8 @@
 
 AI-powered Chrome extension that instantly analyzes Airbnb reviews and provides key insights.
 
-**Status:** MVP in development
-**Launch Target:** November 16, 2025
+**Status:** ✅ Working Firefox extension (Chrome blocked by work IT)
+**Last Updated:** October 28, 2025
 
 ---
 
@@ -47,16 +47,21 @@ Coming soon! (after launch)
 3. Create a new API key
 4. Copy the key (starts with `sk-ant-`)
 
-**Cost:** ~$0.02 per analysis (very affordable!)
+**Cost:** ~$0.005 per analysis (half a cent - very affordable!)
 
 ---
 
 ### 3. Setup
 
-1. Click the extension icon in Chrome
+1. Click the extension icon
 2. Paste your Claude API key
 3. Click "Save API Key"
 4. Done! 🎉
+
+**⚠️ Firefox Temporary Extension Note:**
+- Storage doesn't persist across browser restarts in temporary extensions
+- You'll need to re-enter your API key after each restart
+- **Solution:** Install permanently via `.xpi` package (TODO) or keep your key handy
 
 ---
 
